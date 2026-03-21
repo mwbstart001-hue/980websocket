@@ -1,0 +1,28 @@
+{
+    "name": "lucas/php-websocket-server",
+    "description": "High-performance PHP WebSocket Server based on Workerman",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "workerman/workerman": "^4.1",
+        "firebase/php-jwt": "^6.10",
+        "predis/predis": "^2.2",
+        "monolog/monolog": "^3.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Lucas",
+            "email": "lucas@example.com"
+        }
+    ],
+    "config": {
+        "audit": {
+            "block-insecure": false
+        }
+    }
+}
