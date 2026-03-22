@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket 测试客户端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 24px;
+        }
+
+        .panel-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header .status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s;
+        }
+
+        .panel-header .status.connected {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .panel-header .status.disconnected {
+            background: #ef4444;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .message {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            background: white;
+            border-left: 4px solid #667eea;
+            word-break: break-all;
+        }
+
+        .message.sent {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .message.received {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .message.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .message.system {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .timestamp {
+            font-size: 10px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .quick-btn {
+            padding: 10px;
+            font-size: 12px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: #e5e7eb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 连接控制面板 -->
+        <div class="panel">
+            <div class="panel-header">
+                <span class="status" id="connectionStatus"></span>
+                <span>连接控制</span>
+            </div>
+
+            <div class="form-group">
+                <label>WebSocket 地址</label>
+                <input type="text" id="wsUrl" value="ws://localhost:8080/ws" placeholder="ws://localhost:8080">
+            </div>
+
+            <div class="form-group">
+                <label>JWT Token (可选)</label>
+                <textarea id="jwtToken" placeholder="在此输入JWT令牌进行认证..."></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="connectBtn" onclick="connect()">
+                    <span>🔌</span> 连接
+                </button>
+                <button class="btn btn-danger" id="disconnectBtn" onclick="disconnect()" disabled>
+                    <span>🔌</span> 断开
+                </button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="msgSent">0</div>
+                    <div class="stat-label">消息发送</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="msgReceived">0</div>
+                    <div class="stat-label">消息接收</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 消息发送面板 -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>📤</span>
+                <span>发送消息</span>
+            </div>
+
+            <div class="form-group">
+                <label>消息类型</label>
+                <select id="messageType">
+                    <option value="text">普通文本</option>
+                    <option value="command">命令消息</option>
+                    <option value="heartbeat">心跳</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>目标类型</label>
+                <select id="targetType">
+                    <option value="single">点对点</option>
+                    <option value="broadcast">广播</option>
+                    <option value="group">组播</option>
+                    <option value="user">用户设备</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="targetIdGroup">
+                <label>目标ID</label>
+                <input type="text" id="targetId" placeholder="连接ID/组名/用户ID">
+            </div>
+
+            <div class="form-group">
+                <label>消息内容</label>
+                <textarea id="messageContent" placeholder="输入消息内容..."></textarea>
+            </div>
+
+            <button class="btn btn-success" id="sendBtn" onclick="sendMessage()" disabled style="width: 100%;">
+                <span>📨</span> 发送消息
+            </button>
+
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="quickSend('subscribe', '订阅组 chat_room')">订阅: chat_room</button>
+                <button class="quick-btn" onclick="quickSend('unsubscribe', '取消订阅 chat_room')">取消订阅</button>
+                <button class="quick-btn" onclick="quickSend('stats', '获取统计')">获取统计</button>
+                <button class="quick-btn" onclick="quickSend('heartbeat', '发送心跳')">发送心跳</button>
+            </div>
+        </div>
+
+        <!-- 消息日志面板 -->
+        <div class="panel" style="grid-column: span 2;">
+            <div class="panel-header">
+                <span>📜</span>
+                <span>消息日志</span>
+                <button class="btn btn-secondary" style="margin-left: auto; padding: 6px 12px; font-size: 12px;" onclick="clearMessages()">
+                    清空
+                </button>
+            </div>
+            <div class="messages" id="messagesContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let messagesSent = 0;
+        let messagesReceived = 0;
+        let connectionId = null;
+
+        function updateStatus(connected) {
+            const status = document.getElementById('connectionStatus');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const sendBtn = document.getElementById('sendBtn');
+
+            if (connected) {
+                status.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                sendBtn.disabled = false;
+            } else {
+                status.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                sendBtn.disabled = true;
+            }
+        }
+
+        function addMessage(content, type = 'system') {
+            const container = document.getElementById('messagesContainer');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+
+            const timestamp = new Date().toLocaleTimeString();
+            div.innerHTML = `
+                <div class="timestamp">${timestamp}</div>
+                <div>${content}</div>
+            `;
+
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function connect() {
+            const url = document.getElementById('wsUrl').value;
+            const token = document.getElementById('jwtToken').value.trim();
+
+            if (!url) {
+                addMessage('请输入 WebSocket 地址', 'error');
+                return;
+            }
+
+            try {
+                // 如果有token，使用Sec-WebSocket-Protocol协议头传递
+                const protocols = token ? [`token.${token}`] : [];
+                ws = new WebSocket(url, protocols);
+
+                ws.onopen = function(event) {
+                    addMessage('WebSocket 连接已建立', 'system');
+                    updateStatus(true);
+                };
+
+                ws.onmessage = function(event) {
+                    messagesReceived++;
+                    document.getElementById('msgReceived').textContent = messagesReceived;
+
+                    try {
+                        const data = JSON.parse(event.data);
+                        addMessage(`收到: ${JSON.stringify(data, null, 2)}`, 'received');
+
+                        // 解析系统消息
+                        if (data.type === 'system') {
+                            if (data.content && data.content.type === 'auth_success') {
+                                connectionId = data.content.connection_id;
+                                addMessage(`认证成功! 连接ID: ${connectionId}`, 'system');
+                            }
+                        }
+                    } catch (e) {
+                        addMessage(`收到(原始): ${event.data}`, 'received');
+                    }
+                };
+
+                ws.onclose = function(event) {
+                    addMessage(`连接已关闭. 代码: ${event.code}, 原因: ${event.reason || '未知'}`, 'system');
+                    updateStatus(false);
+                    ws = null;
+                };
+
+                ws.onerror = function(error) {
+                    addMessage(`WebSocket 错误: ${error.message || '未知错误'}`, 'error');
+                };
+
+            } catch (error) {
+                addMessage(`连接失败: ${error.message}`, 'error');
+            }
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close(1000, '用户主动断开');
+                ws = null;
+            }
+        }
+
+        function generateId() {
+            return 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function sendMessage() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('WebSocket 未连接', 'error');
+                return;
+            }
+
+            const messageType = document.getElementById('messageType').value;
+            const targetType = document.getElementById('targetType').value;
+            const targetId = document.getElementById('targetId').value.trim();
+            const content = document.getElementById('messageContent').value.trim();
+
+            if (!content && messageType !== 'heartbeat') {
+                addMessage('请输入消息内容', 'error');
+                return;
+            }
+
+            const message = {
+                id: generateId(),
+                type: messageType,
+                target_type: targetType,
+                target_id: targetId || null,
+                content: messageType === 'heartbeat' ? 'ping' : content,
+                timestamp: Math.floor(Date.now() / 1000)
+            };
+
+            // 添加签名（简化版，实际应由服务端验证）
+            message.signature = 'client_side_signature';
+
+            try {
+                const json = JSON.stringify(message);
+                ws.send(json);
+                messagesSent++;
+                document.getElementById('msgSent').textContent = messagesSent;
+                addMessage(`发送: ${json}`, 'sent');
+            } catch (error) {
+                addMessage(`发送失败: ${error.message}`, 'error');
+            }
+        }
+
+        function quickSend(action, label) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('WebSocket 未连接', 'error');
+                return;
+            }
+
+            let message;
+
+            switch(action) {
+                case 'subscribe':
+                    message = {
+                        id: generateId(),
+                        type: 'command',
+                        target_type: 'single',
+                        content: {
+                            action: 'subscribe',
+                            group: 'chat_room'
+                        },
+                        timestamp: Math.floor(Date.now() / 1000),
+                        signature: 'client_side_signature'
+                    };
+                    break;
+
+                case 'unsubscribe':
+                    message = {
+                        id: generateId(),
+                        type: 'command',
+                        target_type: 'single',
+                        content: {
+                            action: 'unsubscribe',
+                            group: 'chat_room'
+                        },
+                        timestamp: Math.floor(Date.now() / 1000),
+                        signature: 'client_side_signature'
+                    };
+                    break;
+
+                case 'stats':
+                    message = {
+                        id: generateId(),
+                        type: 'command',
+                        target_type: 'single',
+                        content: {
+                            action: 'get_stats'
+                        },
+                        timestamp: Math.floor(Date.now() / 1000),
+                        signature: 'client_side_signature'
+                    };
+                    break;
+
+                case 'heartbeat':
+                    message = {
+                        id: generateId(),
+                        type: 'heartbeat',
+                        target_type: 'single',
+                        content: 'ping',
+                        timestamp: Math.floor(Date.now() / 1000),
+                        signature: 'client_side_signature'
+                    };
+                    break;
+            }
+
+            if (message) {
+                const json = JSON.stringify(message);
+                ws.send(json);
+                messagesSent++;
+                document.getElementById('msgSent').textContent = messagesSent;
+                addMessage(`发送(${label}): ${json}`, 'sent');
+            }
+        }
+
+        function clearMessages() {
+            document.getElementById('messagesContainer').innerHTML = '';
+        }
+
+        // 目标类型变更时显示/隐藏目标ID输入框
+        document.getElementById('targetType').addEventListener('change', function(e) {
+            const targetIdGroup = document.getElementById('targetIdGroup');
+            if (e.target.value === 'broadcast') {
+                targetIdGroup.style.display = 'none';
+            } else {
+                targetIdGroup.style.display = 'block';
+            }
+        });
+
+        // 快捷键支持
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 初始化状态
+        updateStatus(false);
+        addMessage('WebSocket 测试客户端已就绪，请输入服务器地址并点击连接。', 'system');
+        addMessage('提示：如果需要认证，请在连接前输入JWT令牌。', 'system');
+    </script>
+</body>
+</html>

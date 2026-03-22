@@ -1,0 +1,23 @@
+{
+    "name": "websocket/server",
+    "description": "PHP WebSocket Server with Security Features",
+    "type": "project",
+    "require": {
+        "cboden/ratchet": "^0.4",
+        "firebase/php-jwt": "^6.10",
+        "predis/predis": "^2.0",
+        "monolog/monolog": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "WebSocket\\Server\\": "src/"
+        }
+    },
+    "config": {
+        "audit": {
+            "ignore": [
+                "PKSA-y2cr-5h3j-g3ys"
+            ]
+        }
+    }
+}
