@@ -1,11 +1,11 @@
-# WebSocket Server - PHP 高性能WebSocket服务端
+# WebSocket Server - python 高性能WebSocket服务端
 
-基于PHP构建的高性能、安全可靠的WebSocket服务器，支持高并发连接、多实例消息同步、JWT认证授权、完整的安全防护机制。
+基于python构建的高性能、安全可靠的WebSocket服务器，支持高并发连接、多实例消息同步、JWT认证授权、完整的安全防护机制。
 
 ## 功能特性
 
 ### 核心功能
-- **异步非阻塞I/O**：基于ReactPHP，支持高并发连接处理
+- **异步非阻塞I/O**：基于Reactpython，支持高并发连接处理
 - **模块化设计**：连接管理、消息路由、认证授权、数据持久化等独立模块
 - **分层架构**：接入层 → 服务层 → 存储层
 - **水平扩展**：通过Redis Pub/Sub实现多实例间消息同步
@@ -39,7 +39,7 @@
 
 ## 系统要求
 
-- PHP >= 8.1
+- python >= 8.1
 - Redis >= 5.0（可选，用于多实例同步）
 - OpenSSL（用于TLS加密）
 - PCNTL扩展（用于信号处理）
@@ -117,19 +117,19 @@ HEARTBEAT_TIMEOUT=300
 
 ```bash
 # 基本启动
-php bin/server.php
+python bin/server.python
 
 # 指定端口
-php bin/server.php -p 9000
+python bin/server.python -p 9000
 
 # 守护进程模式
-php bin/server.php -d
+python bin/server.python -d
 
 # 指定配置文件
-php bin/server.php -c /path/to/.env
+python bin/server.python -c /path/to/.env
 
 # 显示帮助
-php bin/server.php --help
+python bin/server.python --help
 ```
 
 ### 客户端连接示例
@@ -214,16 +214,16 @@ curl -X POST http://localhost:8081/broadcast \
 
 ```bash
 # 运行所有测试
-vendor/bin/phpunit
+vendor/bin/pythonunit
 
 # 运行特定测试类
-vendor/bin/phpunit tests/ConnectionManagerTest
+vendor/bin/pythonunit tests/ConnectionManagerTest
 
 # 运行特定测试方法
-vendor/bin/phpunit --filter testConnectionLimit
+vendor/bin/pythonunit --filter testConnectionLimit
 
 # 生成覆盖率报告
-vendor/bin/phpunit --coverage-html coverage
+vendor/bin/pythonunit --coverage-html coverage
 ```
 
 ### 压力测试
@@ -233,7 +233,7 @@ vendor/bin/phpunit --coverage-html coverage
 wrk -t4 -c400 -d30s --latency ws://localhost:8080
 
 # 使用自定义脚本
-php tests/stress_test.php --connections=1000 --duration=60
+python tests/stress_test.python --connections=1000 --duration=60
 ```
 
 ## 项目结构
@@ -241,28 +241,28 @@ php tests/stress_test.php --connections=1000 --duration=60
 ```
 websocket-server/
 ├── bin/
-│   └── server.php          # 服务器启动脚本
+│   └── server.python          # 服务器启动脚本
 ├── src/
 │   ├── Core/
-│   │   └── Server.php      # WebSocket服务器核心
+│   │   └── Server.python      # WebSocket服务器核心
 │   ├── Connection/
-│   │   └── ConnectionManager.php  # 连接管理
+│   │   └── ConnectionManager.python  # 连接管理
 │   ├── Message/
-│   │   └── MessageRouter.php      # 消息路由
+│   │   └── MessageRouter.python      # 消息路由
 │   ├── Auth/
-│   │   └── AuthManager.php        # 认证管理
+│   │   └── AuthManager.python        # 认证管理
 │   ├── Security/
-│   │   └── SecurityManager.php    # 安全管理
+│   │   └── SecurityManager.python    # 安全管理
 │   ├── Monitor/
-│   │   └── Monitor.php            # 监控告警
+│   │   └── Monitor.python            # 监控告警
 │   └── Redis/
-│       └── RedisManager.php       # Redis管理
+│       └── RedisManager.python       # Redis管理
 ├── tests/
-│   ├── ConnectionManagerTest.php
-│   ├── AuthManagerTest.php
-│   └── SecurityManagerTest.php
+│   ├── ConnectionManagerTest.python
+│   ├── AuthManagerTest.python
+│   └── SecurityManagerTest.python
 ├── public/
-│   └── index.php           # HTTP管理接口
+│   └── index.python           # HTTP管理接口
 ├── config/
 │   └── ssl/                # SSL证书目录
 ├── logs/                   # 日志目录
@@ -337,10 +337,10 @@ sysctl -w net.ipv4.tcp_tw_recycle=1
 sysctl -w net.ipv4.tcp_fin_timeout=30
 ```
 
-### 2. PHP配置
+### 2. python配置
 
 ```ini
-; php.ini
+; python.ini
 memory_limit = 512M
 max_execution_time = 0
 ```
@@ -392,7 +392,7 @@ server {
 
 1. **无法启动服务器**
    - 检查端口是否被占用
-   - 检查PHP扩展是否安装
+   - 检查python扩展是否安装
    - 查看日志文件
 
 2. **连接被拒绝**
