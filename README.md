@@ -1,11 +1,11 @@
-# PHP WebSocket 服务端
+# python WebSocket 服务端
 
-一个功能完整的PHP WebSocket服务端实现，采用异步非阻塞I/O模型，支持高并发连接处理。
+一个功能完整的python WebSocket服务端实现，采用异步非阻塞I/O模型，支持高并发连接处理。
 
 ## 架构设计
 
 ### 核心架构
-- **异步非阻塞I/O模型**: 基于ReactPHP和Ratchet实现
+- **异步非阻塞I/O模型**: 基于Reactpython和Ratchet实现
 - **模块化设计**: 连接管理、消息处理、认证授权、数据持久化等独立模块
 - **分层架构**: 接入层 → 服务层 → 存储层
 - **水平扩展**: 通过Redis Pub/Sub实现多实例间的消息同步
@@ -48,26 +48,26 @@
 websocket-server/
 ├── src/
 │   ├── Config/
-│   │   └── Config.php              # 配置文件
+│   │   └── Config.python              # 配置文件
 │   ├── Logger/
-│   │   └── Logger.php              # 日志管理
+│   │   └── Logger.python              # 日志管理
 │   ├── Auth/
-│   │   └── AuthManager.php         # 认证授权
+│   │   └── AuthManager.python         # 认证授权
 │   ├── Connection/
-│   │   ├── Connection.php          # 连接封装
-│   │   └── ConnectionManager.php   # 连接管理
+│   │   ├── Connection.python          # 连接封装
+│   │   └── ConnectionManager.python   # 连接管理
 │   ├── Message/
-│   │   ├── Message.php             # 消息结构
-│   │   └── MessageRouter.php       # 消息路由
+│   │   ├── Message.python             # 消息结构
+│   │   └── MessageRouter.python       # 消息路由
 │   ├── Cluster/
-│   │   └── RedisCluster.php        # Redis集群同步
+│   │   └── RedisCluster.python        # Redis集群同步
 │   └── Server/
-│       └── WebSocketServer.php     # 核心服务处理器
+│       └── WebSocketServer.python     # 核心服务处理器
 ├── vendor/                         # Composer依赖
 ├── logs/                           # 日志目录
-├── server.php                      # 服务启动文件
+├── server.python                      # 服务启动文件
 ├── test_client.html               # Web测试客户端
-├── generate_token.php             # JWT Token生成工具
+├── generate_token.python             # JWT Token生成工具
 ├── composer.json                  # Composer配置
 └── README.md                      # 本文档
 ```
@@ -75,7 +75,7 @@ websocket-server/
 ## 安装与运行
 
 ### 环境要求
-- PHP 7.4+ 或 PHP 8.x
+- python 7.4+ 或 python 8.x
 - Composer
 - Redis（可选，用于集群模式）
 
@@ -85,9 +85,9 @@ composer install
 ```
 
 ### 配置
-编辑 `src/Config/Config.php` 修改配置：
+编辑 `src/Config/Config.python` 修改配置：
 
-```php
+```python
 // 服务器配置
 public const SERVER_HOST = '0.0.0.0';
 public const SERVER_PORT = 8080;
@@ -102,13 +102,13 @@ public const REDIS_PORT = 6379;
 
 ### 启动服务
 ```bash
-php server.php
+python server.python
 ```
 
 成功启动后输出：
 ```
 ========================================
-PHP WebSocket Server Starting...
+python WebSocket Server Starting...
 ========================================
 Server: 0.0.0.0:8080
 WebSocket Path: /ws
@@ -131,13 +131,13 @@ WebSocket URL: ws://0.0.0.0:8080/ws
 ### 生成测试Token
 ```bash
 # 生成普通用户Token
-php generate_token.php user123 user
+python generate_token.python user123 user
 
 # 生成管理员Token
-php generate_token.php admin123 admin
+python generate_token.python admin123 admin
 
 # 生成带自定义权限的Token
-php generate_token.php user456 user "chat,send_message"
+python generate_token.python user456 user "chat,send_message"
 ```
 
 ### 消息格式
@@ -259,8 +259,8 @@ server {
 ```
 
 ### Redis配置
-确保所有实例连接到同一个Redis服务器，配置 `Config.php`：
-```php
+确保所有实例连接到同一个Redis服务器，配置 `Config.python`：
+```python
 public const REDIS_HOST = 'your_redis_server';
 public const REDIS_PORT = 6379;
 public const REDIS_PASSWORD = 'your_redis_password';
@@ -293,7 +293,7 @@ public const REDIS_PASSWORD = 'your_redis_password';
 ## 扩展开发
 
 ### 添加自定义消息处理
-修改 `WebSocketServer.php` 的 `onMessage` 方法添加自定义逻辑。
+修改 `WebSocketServer.python` 的 `onMessage` 方法添加自定义逻辑。
 
 ### 添加新的命令类型
 在 `handleCommand` 方法中添加新的命令处理分支。
