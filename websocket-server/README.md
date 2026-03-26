@@ -1,6 +1,6 @@
-# PHP WebSocket Server
+# python WebSocket Server
 
-高性能PHP WebSocket服务端，支持高并发连接处理、安全认证、消息路由等功能。
+高性能python WebSocket服务端，支持高并发连接处理、安全认证、消息路由等功能。
 
 ## 目录
 
@@ -55,7 +55,7 @@
 
 ## 系统要求
 
-- PHP >= 8.1
+- python >= 8.1
 - 扩展要求：
   - ext-sockets
   - ext-openssl
@@ -99,13 +99,13 @@ openssl rand -base64 32
 ### 5. 启动服务器
 
 ```bash
-php bin/server.php
+python bin/server.python
 ```
 
 ### 后台运行
 
 ```bash
-nohup php bin/server.php > logs/server.log 2>&1 &
+nohup python bin/server.python > logs/server.log 2>&1 &
 ```
 
 ## 配置说明
@@ -155,34 +155,34 @@ nohup php bin/server.php > logs/server.log 2>&1 &
 ```
 websocket-server/
 ├── bin/
-│   └── server.php          # 启动脚本
+│   └── server.python          # 启动脚本
 ├── config/                  # 配置文件目录
 ├── logs/                    # 日志目录
 ├── src/
 │   ├── Core/
-│   │   └── WebSocketServer.php    # 核心服务器类
+│   │   └── WebSocketServer.python    # 核心服务器类
 │   ├── Module/
-│   │   ├── ConnectionManager.php  # 连接管理模块
-│   │   └── MessageRouter.php      # 消息路由模块
+│   │   ├── ConnectionManager.python  # 连接管理模块
+│   │   └── MessageRouter.python      # 消息路由模块
 │   ├── Security/
-│   │   ├── JwtAuth.php           # JWT认证
-│   │   └── SecurityManager.php   # 安全管理
+│   │   ├── JwtAuth.python           # JWT认证
+│   │   └── SecurityManager.python   # 安全管理
 │   ├── Service/
-│   │   ├── RedisService.php      # Redis服务
-│   │   ├── DatabaseService.php   # 数据库服务
-│   │   └── DataProcessor.php     # 数据处理
+│   │   ├── RedisService.python      # Redis服务
+│   │   ├── DatabaseService.python   # 数据库服务
+│   │   └── DataProcessor.python     # 数据处理
 │   ├── Monitor/
-│   │   └── MonitorService.php    # 监控服务
+│   │   └── MonitorService.python    # 监控服务
 │   ├── Protocol/
-│   │   ├── WebSocketFrame.php    # WebSocket帧处理
-│   │   └── Handshake.php         # 握手处理
+│   │   ├── WebSocketFrame.python    # WebSocket帧处理
+│   │   └── Handshake.python         # 握手处理
 │   ├── Exception/
-│   │   └── *.php                 # 异常类
-│   └── Config.php                # 配置管理
+│   │   └── *.python                 # 异常类
+│   └── Config.python                # 配置管理
 ├── tests/                    # 测试文件
 ├── .env.example             # 环境变量示例
 ├── composer.json            # Composer配置
-└── phpunit.xml              # PHPUnit配置
+└── pythonunit.xml              # pythonUnit配置
 ```
 
 ### 分层架构
@@ -386,14 +386,14 @@ websocket-server/
     },
     "system": {
         "memory_usage": 10485760,
-        "php_version": "8.1.0"
+        "python_version": "8.1.0"
     }
 }
 ```
 
 ### 自定义消息处理器
 
-```php
+```python
 $messageRouter->registerHandler('custom_type', function (int $fd, array $data) {
     // 处理自定义消息
     $messageRouter->sendToConnection($fd, [
@@ -457,7 +457,7 @@ $messageRouter->registerHandler('custom_type', function (int $fd, array $data) {
 ### 运行测试
 
 ```bash
-./vendor/bin/phpunit
+./vendor/bin/pythonunit
 ```
 
 ### 测试覆盖
@@ -470,14 +470,14 @@ $messageRouter->registerHandler('custom_type', function (int $fd, array $data) {
 ### 测试客户端
 
 ```bash
-php client.php [host] [port] [token]
+python client.python [host] [port] [token]
 ```
 
 ## 常见问题
 
 ### Q: 如何生成JWT Token?
 
-```php
+```python
 use WebSocketServer\Security\JwtAuth;
 
 $jwtAuth = new JwtAuth();
@@ -499,9 +499,9 @@ $tokenPair = $jwtAuth->generateTokenPair([
 
 ### Q: 如何自定义消息处理?
 
-在`bin/server.php`中注册自定义处理器：
+在`bin/server.python`中注册自定义处理器：
 
-```php
+```python
 $messageRouter->registerHandler('your_type', function (int $fd, array $data) {
     // 你的处理逻辑
 });
