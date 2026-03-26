@@ -1,10 +1,10 @@
-# PHP WebSocket Server (Workerman)
+# Python WebSocket Server (Workerman)
 
-基于 PHP Workerman 开发的高性能 WebSocket 服务端，集成 JWT 认证、Redis 多实例同步、WSS 安全协议及限流机制。
+基于 Python Workerman 开发的高性能 WebSocket 服务端，集成 JWT 认证、Redis 多实例同步、WSS 安全协议及限流机制。
 
 ## 1. 快速启动
 
-本项目现已全面迁移至 Docker 部署方案，内置了 PHP 运行时、所需扩展以及 Redis 服务，确保环境一致性。
+本项目现已全面迁移至 Docker 部署方案，内置了 Python运行时、所需扩展以及 Redis 服务，确保环境一致性。
 
 ### 启动服务
 ```bash
@@ -111,7 +111,7 @@ docker exec -it websocket_server php tests/test_client.php
 ---
 
 ## 3. 技术选型
-- **PHP**: 8.1+
+- **python**: 3.9+
 - **Worker**: Workerman (Non-blocking I/O)
 - **Token**: Firebase JWT
 - **Cache/Bus**: Redis (Pub/Sub)
